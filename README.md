@@ -1,37 +1,64 @@
-# OWASP WSTG Checklists
+# OWASP WSTG Practical Checklists
 
-Working checklists derived from the OWASP Web Security Testing Guide, built the way I actually use them on engagements: each control states what to test, what evidence makes the finding defensible, and what the failure looks like in real applications.
+The OWASP Web Security Testing Guide transformed into working checklists: what
+to actually test, what evidence to capture, and what most engagements skip.
+WSTG is the best reference in web testing and the least operational, because
+it is an encyclopedia where engagements need a sequence; this repository is
+the translation layer.
 
-## The problem with WSTG as shipped
+## Format per control
 
-WSTG is a reference document, not a workflow. It has 100+ test cases written at different depths by different authors. An examiner who opens it on Monday morning and follows it top-to-bottom produces coverage theater: lots of activity, no prioritization, and a report full of low-value checks while the business logic - where real money is lost - gets twenty minutes of attention.
+Every control carries five fields. The WSTG ID and title anchor it to the
+reference, because clients and auditors both track by ID. What to do
+concretizes the test steps past the reference's generality: not "test
+authorization" but the exact requests to send with which identities. Evidence
+to capture names the request and response pairs that make the finding
+defensible, because evidence chosen during the test is the difference between
+a finding and a claim. Common miss documents how the test usually gets skipped
+or botched, written from engagements rather than theory. Severity anchors
+state what makes the finding low versus critical in practice, which kills the
+majority of severity arguments before they start.
 
-These checklists exist because I spent years watching engagements fail in the same predictable way: the mechanical tests get done because they are easy to do, and the judgment-dependent tests get skipped because nobody translated them into a procedure.
+## The checks that get skipped
 
-## How these checklists are structured
-
-Each entry carries five fields:
-
-1. **WSTG ID and the test in operational terms** - not "test for IDOR" but "for every object reference in every authenticated endpoint, request it as a second identity; record which return 200"
-2. **Evidence standard** - the exact request/response pair that makes the finding survive client pushback. A finding without reproduction steps is an opinion, and clients negotiate with opinions.
-3. **Common miss** - how this test gets botched. For session tests: everyone checks the session cookie flag; almost nobody checks whether logout invalidates server-side state, because the client-side deletion makes the cookie disappear and the tester assumes the session died with it.
-4. **Severity anchors** - what moves this from informational to critical in practice. Horizontal authz on a profile page is medium; the same flaw on an export endpoint is critical. Anchors stop severity inflation and deflation at once.
-5. **Time budget** - realistic minutes to test properly. Budget discipline is what turns a checklist into a scoping tool: multiply the budgets, add judgment time, and your estimate for the engagement stops being a guess.
-
-## The four checks that get skipped and shouldn't be
-
-**Business logic (WSTG-BUSL).** No tool covers it, which is precisely why it is the highest-yield category. The operational test: enumerate every state transition the application permits (cart contents, order status, account settings, workflow approvals) and ask what happens when each transition is replayed, reordered, skipped, or executed concurrently. Negative quantities, zero-price line items, and coupon stacking all live here. When I brief a tester, this category gets a full day, not a checklist line.
-
-**Session invalidation across state changes (WSTG-SESS).** Test the token after every identity-relevant event: logout, password change, email change, MFA enrollment. Most applications fail at least one, and the failure is an account-takeover persistence primitive: an attacker who steals a session once keeps it after the victim rotates the password.
-
-**Horizontal authorization per endpoint class (WSTG-ATHZ).** Teams test one object ID and conclude. Object-level authorization must be verified per endpoint class, because each class usually has its own authorization code path - and the path that handles exports, reports, or admin views was written last and tested least.
-
-**Error handling as an information surface (WSTG-ERRH).** Not "does it show a stack trace" but a deliberate enumeration: send malformed types, oversized fields, broken JSON, and null bytes at input boundaries and read what the framework volunteers. ORM names, file paths, library versions, and query fragments all train the next stage of the attack.
+Business logic (WSTG-BUSL) is the highest-yield category with no tooling, and
+the checklist gives it the most concrete treatment for exactly that reason:
+rate logic, workflow bypass, negative values, and the sequencing tricks that
+only a human following the application's intent can find. Session management
+(WSTG-SESS) is second: fixation and invalidation across password change and
+logout, where most applications fail at least one and almost none are tested
+on all transitions. Horizontal authorization (WSTG-ATHZ) is third: object-ID
+access tested once per application instead of per endpoint class, which is how
+the tenth endpoint keeps the bug the first nine had fixed. Error handling
+(WSTG-ERRH) is fourth and perpetually underrated: error pages as an
+information disclosure surface, and the checklist treats stack traces as a
+finding class with its own evidence standard rather than as noise.
 
 ## Coverage tracking
 
-The checklist exports to CSV with per-control columns: tested by, result, evidence link. Uncovered controls are marked explicitly as uncovered - never silently dropped. On delivery, the coverage sheet is part of the report appendix, and the client sees exactly what was and was not examined. That transparency does more for report credibility than any severity label.
+The checklist exports to CSV for per-engagement coverage tracking: which
+controls were tested, by whom, with what result. Uncovered controls are
+explicitly marked, not silently dropped, because the difference between "not
+tested" and "tested, no finding" is the difference between a scoping
+conversation and a false assurance. The coverage file ships with the report;
+clients that mature past the first engagement start requesting it, and it is
+the artifact that lets the next engagement start where evidence says the gaps
+are rather than where the proposal template says.
 
-## Why a checklist does not kill creativity
+## Why checklists do not kill creativity
 
-The checklist is the floor. It guarantees the important things are not forgotten; it does not cap what else gets tested. The best results I have produced came after the checklist was complete - once the mechanical layer is covered, the tester's full attention goes to the application's own logic, and that is where the findings nobody else reports come from.
+The checklist is the floor, not the ceiling. It guarantees nothing important
+is forgotten; it does not limit what else gets tested. The best testers run
+the floor first, then follow the application's own logic wherever it leads,
+and the checklist's role in that flow is to make the floor fast enough that
+the ceiling gets hours. Teams that fear checklists are usually teams that have
+only seen them used as bureaucracy; used as a floor, they are the opposite:
+the thing that buys the freedom to follow the interesting bugs.
+
+## Scope and authorization
+
+The checklists govern authorized web assessments and assume the scoping,
+evidence, and disclosure discipline of the engagement they serve. Severity
+anchors are starting points calibrated against the client's context, and the
+checklist expects that calibration rather than pretending one set of anchors
+fits every estate.
