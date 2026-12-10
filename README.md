@@ -83,6 +83,40 @@ The highest-value retest I ever performed started with reading the previous asse
 
 A checkbox proves you visited the question; only a captured response differential proves you asked it -- and in this trade, the differential is the entire product.
 
+## The dialectic: the strongest defense against checklist theater is evidence policy -- and it bends to incentives
+
+A test is done when an artifact proves it, not when a cell turns green. That standard sounds obvious and dies anyway, because the people filling the checklist are paid per engagement and the checklist is the deliverable the client reads. What stops the rot is not morality, it is policy with teeth: the report template physically cannot cite a test ID without an attached evidence artifact, and QA rejects the ticket otherwise. The attacker's -- or rather the lazy tester's -- counter-move is evidence inflation: screenshots of generic error pages cited as auth tests. So the policy has to name what evidence means per class, which is exactly the minimum-evidentiary-standard table this file builds. The dialectic closes where it started: who audits the auditor's evidence? A second reviewer sampling ten percent of claimed tests, checking that each artifact actually shows what the row claims, is the cheapest honest answer -- and the sampling rate itself becomes the new thing to game, which is why the sample should be random, not scheduled.
+
+## End-to-end trace: one request pair through the evidence pipeline
+
+Watch a single IDOR test become a citable row. (1) Select -- WSTG-ATHZ-02 is on the test plan for the object routes enumerated in recon; the plan row names the endpoint class, not a URL, because URLs rot mid-engagement. (2) Principal A -- a low-privilege test account is registered and its session captured; the account's object IDs are recorded as the baseline. (3) Principal B -- a second account in a different tenant is created through the normal signup flow, so no test backdoor exists. (4) Request pair -- A's session requests B's object identifier; the raw request and response are saved unmodified, headers included. (5) Classify -- a 200 with B's data is a finding with the pair as proof; a 403 is a control observation with the pair as the evidence that the control exists; a 404 that leaks timing difference is noted as a possible soft-fail for follow-up. (6) Register -- the test-plan row moves to "tested" with the artifact hash, the account IDs, and the timestamp; nothing else counts as tested. (7) Report -- the finding cites WSTG-ATHZ-02, embeds the redacted pair, and states the fix in the server's terms. Six of those seven steps produce files; only the classification is judgment, and that is the ratio the whole method defends.
+
+## Actor tiers on the same weakness
+
+A junior tester runs the scanner's auth checks, accepts "no high findings" as the answer, and the checklist fills itself with unearned greens; their evidence standard is the tool's confidence field. A professional red-teamer tests authorization with two real principals and treats every 403 as unproven until the pair shows why it denied; their checklist rows are slower and their findings survive client pushback. A mature attacker skips the checklist shape entirely -- they know defenders sample compliance artifacts, so they touch one tenant boundary cleanly and spend the rest of their dwell time below the object-access baseline the blue team actually charts. Three postures, one shared lesson: the artifact discipline of the middle tier is what the detection artifact at the end of this file is built to make universal.
+
+## Detection artifact: cross-principal object access baseline
+
+```text
+# detection_rule: object-access asymmetry baseline
+# intent: make WSTG-ATHZ-02 test behavior (and its abuse) visible in prod logs
+DATA:      app access logs: principal_id, tenant_id, object_id, action, result
+MODEL:     per principal, 7-day rolling set of tenants accessed
+BASELINE:  principals with >1 tenant in window are flagged as cross-principal
+THRESHOLD: human testers exist and are allow-listed by engagement ticket ID
+ALERT:     cross-principal access NOT matching an open engagement ticket -> P2
+ALERT:     burst of 403s on object routes from one principal -> P3 (probing)
+EXCLUDE:   service accounts with documented tenant-crossing jobs (kept in CMDB)
+TUNE:      monthly, against the ticket system; zero alerts for a quarter means
+           the log pipeline is broken, not the estate clean
+```
+
+The rule does double duty: it catches real cross-tenant probing and it proves whether the client's own testers leave the log trail the evidence policy demands.
+
+## What I would hunt next
+
+Two extensions earned their keep but did not fit. First: negative-evidence valuation -- a checklist row that says "not vulnerable" with a strong artifact is arguably worth more than a weak positive finding, because it shrinks the client's uncertainty; pricing negative evidence would change how time is allocated across the checklist, and I suspect the arithmetic favors the boring classes far more than current plans do. Both ideas require the evidence store to be structured, which is the quiet prerequisite this file's whole argument rests on.
+
 ---
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
