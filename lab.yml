@@ -1,0 +1,15 @@
+# LAB-ONLY. The checklist validator is a pure-stdlib script over a fixture
+# CSV. Reproduce in one command:
+#
+#   docker compose -f owasp-wstg-checklists-lab.yml run --rm validate
+#
+# The fixture contains two deliberately broken rows (bad id format, pass
+# without evidence) so the output shows every failure class.
+services:
+  validate:
+    image: python:3.12-alpine
+    working_dir: /work
+    volumes:
+      - ../v5-poc/owasp-wstg-checklists-poc.py:/work/poc.py:ro
+      - ./owasp-wstg-checklists-fixture/checklist.csv:/work/checklist.csv:ro
+    command: python /work/poc.py /work/checklist.csv
