@@ -147,3 +147,14 @@ v5-lab/owasp-wstg-checklists-lab.yml runs the validator over a six-row fixture w
 ---
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
+
+## The senior layer
+
+### Where it breaks at scale
+Checklist coverage percentages are the known artifact; the senior surface is *the checklist as floor, not method* — WSTG's value is completeness insurance for junior testers and scoping vocabulary for seniors, and the senior failure is either abandoning it (losing the systematic floor) or worshipping it (producing coverage theater on engagements where the real attack surface sits outside the checklist's model). At scale the deliverable is the checklist plus the delta: what this engagement's surface required that WSTG does not name.
+
+### The advanced variant
+Two disciplines past coverage: *the evidence-mapped checklist* (each WSTG item linked to the artifacts that prove it was tested — request/response pairs, tool configs, the negative results too — so QA can verify the work without redoing it), and *the extension habit* (every engagement ends with the items that should be in WSTG but are not — the framework-specific, the sector-specific, the cloud-native — captured into the team's own addendum, which is how a checklist grows into a methodology). The advanced artifact is versioned and shared, because the delta is the team's actual intellectual property.
+
+### The hand-off
+The execution depth per domain lives in the exploitation repos (`xss-exploitation-notes`, `sqli-exploitation-notes`, and siblings); the engagement method that sequences the checklist is `web-pentest-methodology`; the QA layer pairs with `security-team-leadership`.
