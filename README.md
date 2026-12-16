@@ -44,7 +44,7 @@ Contrast the checkbox form: "business logic reviewed: yes." The same standard ap
 
 The evidentiary standard is what separates a finding from an opinion, and it is also what makes findings survive triage. A developer who receives "race condition in coupon endpoint" with a concurrent request pair and two applied coupons cannot argue the point. WSTG gives you the category; the evidence standard makes the category pay.
 
-## The operator decision path across a WSTG-mapped engagement
+## The operator's forks across a WSTG-mapped engagement
 
 The forks in a checklist-driven assessment are the same every time, and the wrong turns are predictable. Fork one: scanner first or manual first? The tempting option is the scanner, because it produces a findings list in an hour and the engagement clock is running. Wrong turn: scanner output anchors the tester -- once the tool has named twenty reflections, the brain starts closing WSTG-INPV as "covered" and the unenumerated surface (the logic, the authorization, the object model) never gets the generative testing that finds the criticals. The right order is manual discovery first, scanner as a parallel sweep whose output gets deduplicated into the manual map, never the reverse. Fork two: one finding per class or exhaust the class? The tempting option is to log the first IDOR found and move on, because the class is "covered." Wrong turn: one IDOR is a bug; an object-ID enumeration that works across three endpoints is a design flaw, and the difference is worth 10x in severity and in what the client learns. Exhaust the class once the first differential is found -- the pattern generalizes mechanically. All three forks share one property: the tempting option optimizes the appearance of progress, and the differential standard makes the appearance checkable.
 
@@ -85,11 +85,11 @@ The highest-value retest I ever performed started with reading the previous asse
 
 A checkbox proves you visited the question; only a captured response differential proves you asked it -- and in this trade, the differential is the entire product.
 
-## The dialectic: the strongest defense against checklist theater is evidence policy -- and it bends to incentives
+## What the other side would say: the strongest defense against checklist theater is evidence policy -- and it bends to incentives
 
 A test is done when an artifact proves it, not when a cell turns green. That standard sounds obvious and dies anyway, because the people filling the checklist are paid per engagement and the checklist is the deliverable the client reads. What stops the rot is not morality, it is policy with teeth: the report template cannot cite a test ID without an attached evidence artifact, and QA rejects the ticket otherwise. The lazy tester's counter-move is evidence inflation: screenshots of generic error pages cited as auth tests. So the policy has to name what evidence means per class, which is exactly the minimum-evidentiary-standard table this file builds. The dialectic closes where it started: who audits the auditor's evidence? A second reviewer sampling ten percent of claimed tests against what each artifact actually shows is the cheapest honest answer -- and the sampling rate becomes the new thing to game, which is why the sample must be random.
 
-## End-to-end trace: one request pair through the evidence pipeline
+## One run, start to finish: one request pair through the evidence pipeline
 
 Watch a single IDOR test become a citable row. (1) Select -- WSTG-ATHZ-02 is on the test plan for the object routes found in recon; the plan row names the endpoint class, not a URL, because URLs rot mid-engagement. (2) Principal A -- a low-privilege test account is registered and its session captured; the account's object IDs are recorded as the baseline. (3) Principal B -- a second account in a different tenant is created through the normal signup flow, so no test backdoor exists. (4) Request pair -- A's session requests B's object identifier; the raw request and response are saved unmodified, headers included. (5) Classify -- a 200 with B's data is a finding with the pair as proof; a 403 is a control observation; a 404 that leaks a timing difference is a soft-fail for follow-up. (6) Register -- the row moves to "tested" with the artifact hash, the account IDs, and the timestamp; nothing else counts as tested. (7) Report -- the finding cites WSTG-ATHZ-02, embeds the redacted pair, and states the fix in the server's terms.
 
